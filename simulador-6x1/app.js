@@ -105,11 +105,12 @@
       const sid = M.setorPorCnae(e.cnae); estado.cnaeSetorId = sid;
       if (sid) { estado.setorId = sid; $('#setor').value = sid; }
       if (e.municipio) { estado.municipio = e.municipio; $('#municipio').value = e.municipio; }
-      const reg = e.mei === true ? 'mei' : e.simples === true ? 'simples' : e.simples === false ? 'normal' : '';
+      const foraSimples = e.simples === false || (e.simples == null && /demais/i.test(e.porte));
+      const reg = e.mei === true ? 'mei' : e.simples === true ? 'simples' : foraSimples ? 'normal' : '';
       if (reg) { estado.regime = reg; const inp = $(`#regimes input[value="${reg}"]`); if (inp) inp.checked = true; }
       box.innerHTML = `<div class="empresa"><b>${esc(e.razao)}</b>${e.fantasia ? ' · ' + esc(e.fantasia) : ''}<br>
         CNAE ${esc(e.cnae)} — ${esc(e.cnaeDesc)}<br>${esc(e.municipio)}/${esc(e.uf)} · ${esc(e.situacao || 'situação não informada')}${e.porte ? ' · ' + esc(e.porte) : ''}<br>
-        ${e.mei === true ? 'Optante pelo MEI' : e.simples === true ? 'Optante pelo Simples Nacional' : e.simples === false ? 'Não optante pelo Simples' : 'Opção pelo Simples não informada'}
+        ${e.mei === true ? 'Optante pelo MEI' : e.simples === true ? 'Optante pelo Simples Nacional' : foraSimples ? 'Fora do Simples Nacional (marcado Lucro Presumido ou Real; confira)' : 'Opção pelo Simples não informada: marque o regime abaixo'}
         <p class="ajuda">Confira o setor e, no Simples, marque o anexo correto (o Anexo IV recolhe a CPP fora do DAS).</p></div>`;
       if (e.situacao && !/ativa/i.test(e.situacao)) box.insertAdjacentHTML('beforeend', `<p class="erro">Situação cadastral: ${esc(e.situacao)}.</p>`);
     } catch (err) {
