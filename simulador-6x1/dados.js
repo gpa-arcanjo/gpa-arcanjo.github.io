@@ -23,7 +23,8 @@
     simples:    { rotulo: 'Simples Nacional — Anexos I, II, III ou V', curto: 'Simples (I, II, III ou V)', g: () => 0, nota: 'CPP recolhida dentro do DAS; dispensa de terceiros (LC 123/2006, art. 13, VI e § 3º). Fora do DAS, só o FGTS.' },
     simples_iv: { rotulo: 'Simples Nacional — Anexo IV', curto: 'Simples (Anexo IV)', g: (s, fap) => 0.20 + s.rat * fap, nota: 'CPP de 20% + RAT fora do DAS (LC 123/2006, art. 18, § 5º-C); terceiros dispensados.' },
     mei:        { rotulo: 'MEI com empregado', curto: 'MEI', g: () => 0.03, nota: 'CPP de 3% sobre o salário do empregado (LC 123/2006, art. 18-C).' },
-    normal:     { rotulo: 'Lucro Presumido ou Lucro Real', curto: 'Presumido/Real', g: (s, fap) => 0.20 + s.rat * fap + s.terceiros, nota: 'INSS patronal 20% + RAT × FAP + terceiros (Lei 8.212/1991, art. 22; IN RFB 2.110/2022).' },
+    presumido:  { rotulo: 'Lucro Presumido', curto: 'Lucro Presumido', g: (s, fap) => 0.20 + s.rat * fap + s.terceiros, nota: 'INSS patronal 20% + RAT × FAP + terceiros (Lei 8.212/1991, art. 22; IN RFB 2.110/2022).' },
+    real:       { rotulo: 'Lucro Real', curto: 'Lucro Real', g: (s, fap) => 0.20 + s.rat * fap + s.terceiros, nota: 'INSS patronal 20% + RAT × FAP + terceiros (Lei 8.212/1991, art. 22; IN RFB 2.110/2022). No Lucro Real, salários e encargos também reduzem a base do IRPJ e da CSLL, efeito não considerado nesta simulação.' },
   };
 
   // Cargos: salário-padrão do simulador. Funções de base = salário mínimo (premissa do escritório);

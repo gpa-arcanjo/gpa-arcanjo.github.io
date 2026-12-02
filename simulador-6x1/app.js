@@ -110,21 +110,20 @@
 
   function validar(n) {
     if (n === 1) {
-      const c = lerContato(); const f = [];
-      if (c.nome.length < 3) f.push('seu nome');
-      if (c.telefone.replace(/\D/g, '').length < 10) f.push('telefone com DDD');
-      if (c.empresa.length < 2) f.push('nome da empresa');
-      const cn = $('#fCnpj').value.replace(/\D/g, '');
-      if (cn && !M.cnpjValido(cn)) f.push('CNPJ válido (ou deixe em branco)');
-      if (!c.consentimento) f.push('autorização de registro (LGPD)');
-      $('#e1').textContent = f.length ? 'Falta: ' + f.join(', ') + '.' : '';
-      return !f.length;
+      const c = lerContato(), cn = $('#fCnpj').value.replace(/\D/g, '');
+      const lista = [['fNome', c.nome.length < 3], ['fTel', c.telefone.replace(/\D/g, '').length < 10], ['fEmpresa', c.empresa.length < 2], ['fConsent', !c.consentimento]];
+      lista.forEach(([id, f]) => marcaFalta(campoDe(id), f));
+      const algum = lista.some(x => x[1]), cnpjRuim = cn && !M.cnpjValido(cn);
+      $('#e1').textContent = algum ? 'Preencha os campos marcados com *.' + (cnpjRuim ? ' Confira também o CNPJ (ou deixe em branco).' : '') : cnpjRuim ? 'Confira o CNPJ ou deixe em branco.' : '';
+      const prim = lista.find(x => x[1]); if (prim) $('#' + prim[0]).focus({ preventScroll: true });
+      return !algum && !cnpjRuim;
     }
     if (n === 2) { const ok = !!est.setorId; $('#e2').textContent = ok ? '' : 'Escolha a categoria e o tipo de negócio.'; return ok; }
     if (n === 3) {
-      const f = [];
-      if (!est.municipio) f.push('município'); if (!est.regime) f.push('regime tributário'); if (!est.receita) f.push('faturamento anual');
-      $('#e3').textContent = f.length ? 'Falta informar: ' + f.join(', ') + '.' : ''; return !f.length;
+      const lista = [[campoDe('fMun'), !est.municipio], [$('#cRegime'), !est.regime], [$('#cReceita'), !est.receita]];
+      lista.forEach(([el, f]) => marcaFalta(el, f));
+      const algum = lista.some(x => x[1]);
+      $('#e3').textContent = algum ? 'Preencha os campos marcados com *.' : ''; return !algum;
     }
     if (n === 4) {
       const ok = est.grupos.some(g => g.qtd > 0 && g.salario > 0);
@@ -136,6 +135,16 @@
     }
     return true;
   }
+
+  // Asterisco só acende quando o campo obrigatório ficou vazio
+  const campoDe = id => $('#' + id)?.closest('.campo, .chk');
+  function marcaFalta(el, sim) { if (!el) return; el.classList.remove('falta'); if (sim) { void el.offsetWidth; el.classList.add('falta'); } }
+  function tiraFalta(c) {
+    if (!c) return; c.classList.remove('falta');
+    const t = c.closest('.tela'); if (t && !t.querySelector('.falta')) t.querySelectorAll('p.erro').forEach(p => { if (p.textContent.startsWith('Preencha')) p.textContent = ''; });
+  }
+  const limpaFalta = e => tiraFalta(e.target.closest?.('.falta'));
+  document.addEventListener('input', limpaFalta); document.addEventListener('change', limpaFalta);
 
   // ===== Passo 1: identificação =====
   const mascCnpj = v => v.replace(/\D/g, '').slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
@@ -161,9 +170,10 @@
       const sid = M.setorPorCnae(e.cnae); if (sid) { est.setorId = sid; est.categoria = catDoSetor(sid)?.id || 'outro'; }
       if (e.municipio) est.municipio = e.municipio;
       const fora = e.simples === false || (e.simples == null && /demais/i.test(e.porte));
-      est.regime = e.mei === true ? 'mei' : e.simples === true ? 'simples' : fora ? 'normal' : est.regime;
+      est.foraSimples = !!fora && e.mei !== true;
+      est.regime = e.mei === true ? 'mei' : e.simples === true ? 'simples' : fora ? (['presumido', 'real'].includes(est.regime) ? est.regime : '') : est.regime;
       if (!$('#fEmpresa').value.trim()) $('#fEmpresa').value = e.fantasia || e.razao;
-      box.innerHTML = `<div class="ok-cnpj"><b>${esc(e.razao)}</b> · ${esc(e.municipio)}/${esc(e.uf)} · ${esc(e.situacao || '')}<br>CNAE ${esc(e.cnae)} — ${esc(e.cnaeDesc)}<br><span class="ajuda">Já deixamos o setor, o município e o regime preenchidos para você conferir.</span></div>`;
+      box.innerHTML = `<div class="ok-cnpj"><b>${esc(e.razao)}</b> · ${esc(e.municipio)}/${esc(e.uf)} · ${esc(e.situacao || '')}<br>CNAE ${esc(e.cnae)} — ${esc(e.cnaeDesc)}<br><span class="ajuda">${est.foraSimples ? 'Já deixamos o setor e o município preenchidos. Sua empresa não está no Simples: no próximo passo, escolha Lucro Presumido ou Lucro Real.' : 'Já deixamos o setor, o município e o regime preenchidos para você conferir.'}</span></div>`;
     } catch (err) {
       est.empresa = null;
       box.innerHTML = '<p class="ajuda">Não foi possível consultar a Receita agora. Sem problema: você escolhe a categoria no próximo passo.</p>';
@@ -208,11 +218,28 @@
     if (est.receita) { $('#fRange').value = r2pos(est.receita); $('#fReceita').value = brl(est.receita); } else { $('#fRange').value = 0; $('#fReceita').value = ''; }
     renderPessoas();
   }
+  const REG_UI = {
+    presumido: { nome: 'Lucro Presumido', desc: 'Fora do Simples. O imposto de renda incide sobre um lucro estimado (percentual do faturamento).', curta: 'Imposto sobre um lucro estimado.' },
+    real: { nome: 'Lucro Real', desc: 'Fora do Simples. O imposto de renda incide sobre o lucro que a empresa de fato teve.', curta: 'Imposto sobre o lucro efetivo.' },
+    simples: { nome: 'Simples Nacional', desc: 'Comércio, indústria e a maioria dos serviços.' },
+    simples_iv: { nome: 'Simples · Anexo IV', desc: 'Obras, limpeza, vigilância e advocacia.' },
+    mei: { nome: 'MEI', desc: 'Microempreendedor com empregado.' },
+  };
+  const REG_TXT = {
+    presumido: 'Fora do Simples, a empresa paga 20% de INSS sobre a folha, mais o seguro de acidente de trabalho (RAT) e as contribuições a terceiros (Sistema S). Lei 8.212/1991, art. 22.',
+    real: 'Na folha, os encargos são os mesmos do Presumido: 20% de INSS, RAT e terceiros (Lei 8.212/1991, art. 22). A diferença: no Lucro Real, salários e encargos reduzem o lucro tributável (IRPJ e CSLL), efeito que o simulador não desconta.',
+    simples: 'No Simples, o INSS da empresa já vem dentro da guia única (DAS); fora dela, só o FGTS. LC 123/2006, art. 13, VI.',
+    simples_iv: 'No Anexo IV, o INSS da empresa (20% + RAT) é pago à parte, fora do DAS. LC 123/2006, art. 18, § 5º-C.',
+    mei: 'O MEI paga 3% de INSS sobre o salário do empregado. LC 123/2006, art. 18-C.',
+  };
   function renderRegimes() {
-    const ordem = ['simples', 'simples_iv', 'mei', 'normal'];
-    const curto = { simples: ['Simples Nacional', 'Anexos I, II, III ou V'], simples_iv: ['Simples Nacional', 'Anexo IV (CPP fora do DAS)'], mei: ['MEI', 'com empregado'], normal: ['Lucro Presumido', 'ou Lucro Real'] };
-    $('#regimes').innerHTML = ordem.map(id => { const e = M.encargoTotal(id, est.setorId || 'outro'); return `<button type="button" class="reg" data-reg="${id}" aria-pressed="${est.regime === id}"><b>${curto[id][0]}</b><small>${curto[id][1]}</small><span class="pct" data-alvo="${e.total}">${pct(e.total)}<i>encargo sobre o salário</i></span></button>`; }).join('');
-    $('#notaRegime').textContent = est.regime ? REGIMES[est.regime].nota : 'O encargo inclui férias + 1/3, 13º, FGTS, multa rescisória provisionada e as contribuições do regime.';
+    const destaque = est.foraSimples && !est.regime;
+    const card = (id, i) => { const u = REG_UI[id], e = M.encargoTotal(id, est.setorId || 'outro'), g = id === 'presumido' || id === 'real';
+      return `<button type="button" class="reg${g ? ' grande' : ''}${g && destaque ? ' destaque' : ''}" data-reg="${id}" aria-pressed="${est.regime === id}" style="animation-delay:${i * 0.06}s">${CHECK}<b>${u.nome}</b><small>${u.curta ? `<span class="d-longa">${u.desc}</span><span class="d-curta">${u.curta}</span>` : u.desc}</small><span class="pct">+${pct(e.total)}<i>a mais sobre cada salário</i></span></button>`; };
+    $('#regimes').innerHTML = (destaque ? '<p class="reg-dica">Pela Receita, sua empresa não está no Simples. Escolha Lucro Presumido ou Lucro Real.</p>' : '')
+      + `<div class="reg-grandes">${['presumido', 'real'].map(card).join('')}</div>`
+      + `<div class="reg-peq"><span class="reg-sep">Simples Nacional ou MEI</span>${['simples', 'simples_iv', 'mei'].map((id, i) => card(id, i + 2)).join('')}</div>`;
+    $('#notaRegime').textContent = est.regime ? REG_TXT[est.regime] : 'O percentual soma o que a empresa paga além do salário: férias + 1/3, 13º, FGTS, multa do FGTS provisionada e o INSS da empresa, que muda conforme o regime.';
   }
   function renderPessoas() {
     const box = $('#pessoas'), txt = $('#pessoasTxt');
@@ -228,7 +255,7 @@
   }
   function initPasso3() {
     $('#fMun').addEventListener('input', e => est.municipio = e.target.value.trim());
-    $('#regimes').addEventListener('click', e => { const b = e.target.closest('[data-reg]'); if (!b) return; est.regime = b.dataset.reg; $$('#regimes .reg').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#notaRegime').textContent = REGIMES[est.regime].nota; renderPessoas(); });
+    $('#regimes').addEventListener('click', e => { const b = e.target.closest('[data-reg]'); if (!b) return; est.regime = b.dataset.reg; $$('#regimes .reg').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.remove('destaque'); }); $('#regimes .reg-dica')?.remove(); tiraFalta($('#cRegime')); $('#notaRegime').textContent = REG_TXT[est.regime]; renderPessoas(); });
     $('#fRange').addEventListener('input', e => { est.receita = pos2r(Number(e.target.value)); $('#fReceita').value = brl(est.receita); renderPessoas(); });
     $('#fReceita').addEventListener('input', e => { est.receita = num(e.target.value); $('#fRange').value = r2pos(est.receita || RMIN); renderPessoas(); });
     $('#fReceita').addEventListener('blur', e => { if (est.receita) e.target.value = brl(est.receita); });
@@ -690,7 +717,7 @@
   }
   async function baixarRelatorio() {
     const email = $('#fEmail').value.trim(); const st = $('#statusRel');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { st.className = 'status'; st.style.color = '#ff6b6b'; st.textContent = 'Informe um e-mail válido para baixar o relatório.'; $('#fEmail').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { marcaFalta(campoDe('fEmail'), true); st.className = 'status'; st.style.color = '#ff6b6b'; st.textContent = 'Informe um e-mail válido para baixar o relatório.'; $('#fEmail').focus(); return; }
     st.style.color = ''; est.contato.email = email;
     const btn = $('#btnRel'); btn.disabled = true; btn.firstChild.textContent = 'Gerando o relatório… ';
     try {
