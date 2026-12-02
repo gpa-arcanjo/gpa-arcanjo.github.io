@@ -683,7 +683,7 @@
     doc.setFillColor(255, 255, 255); doc.setDrawColor(...BORDO_CL); doc.setLineWidth(0.35); doc.roundedRect(X, y, LW, 26, 2.5, 2.5, 'FD'); doc.setFillColor(...BORDO); doc.rect(X, y + 0.2, 1.4, 25.6, 'F');
     doc.addImage(logo, 'PNG', W - X - 33, y + 4.5, 29, 14.1);
     doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text('Laécio Aguiar Advogados Associados', X + 6, y + 8);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(55, 55, 66); doc.text('Dr. Francisco Laécio de Aguiar Filho · OAB/CE 23.633  |  Gabriel Arcanjo · OAB/CE 51.341', X + 6, y + 14);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(55, 55, 66); doc.text('Dr. Laécio Aguiar · OAB/CE 23.633', X + 6, y + 14);
     doc.setTextColor(...BORDO); doc.text('WhatsApp +55 85 8501-3161 · juridico.aguiar@gmail.com · @laecioaguiaradvassociados', X + 6, y + 20);
     rodape();
     return doc;

@@ -339,14 +339,41 @@ details p{font-size:14px;color:#d4d4d8}
 .ap-acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:2.4vh}
 .ap-fechar{position:fixed;top:16px;right:18px;z-index:91}
 /* rodapé */
-footer.rod{border-top:1px solid rgba(255,255,255,.07);padding:40px 0 30px;background:rgba(10,10,10,.85);font-size:14px;color:#d4d4d8}
-footer.rod .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:26px}
-footer.rod a{color:#fff;text-decoration:none;font-weight:600}
+footer.rod{border-top:1px solid rgba(255,255,255,.07);padding:22px 0 16px;background:rgba(10,10,10,.88);font-size:13px;color:#c9c9cf;line-height:1.45}
+footer.rod a{color:#e9e9ec;text-decoration:none;font-weight:500;transition:color .2s}
 footer.rod a:hover{color:var(--verm2)}
-.zap{display:inline-flex;align-items:center;gap:10px;background:#1d1d21;border:1px solid var(--linha2);border-radius:999px;padding:10px 16px;margin-top:6px}
-.zap svg{width:20px;height:20px;color:#25D366}
-footer .legal{grid-column:1/-1;border-top:1px solid #222227;padding-top:16px;font-size:12px;color:var(--fraco);line-height:1.6}
-@media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto}.relogio{max-width:280px;margin:10px auto 70px}.equipe-grid{grid-template-columns:minmax(0,1fr)}.equipe-grid aside{order:-1}.regimes{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:minmax(0,1fr)}.cam{grid-template-columns:minmax(0,1fr)}.premissas{grid-template-columns:repeat(2,minmax(0,1fr))}.relatorio{grid-template-columns:minmax(0,1fr)}.doc{display:none}#apresentacao .palco{grid-template-columns:minmax(0,1fr)}.cartaz{max-width:300px}footer.rod .wrap{grid-template-columns:minmax(0,1fr)}}
+.rod-topo{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap}
+.rod-marca{display:flex;align-items:center;gap:12px;min-width:0}
+.rod-marca b{display:block;font-size:12.5px;letter-spacing:.08em;color:#fff;font-weight:700;line-height:1.2}
+.rod-marca small{display:block;font-size:8.5px;letter-spacing:.3em;color:var(--suave);margin-top:2px}
+.rod-marca .oab{display:block;font-size:11.5px;color:var(--suave);margin-top:4px}
+.logo-loop{width:30px;height:auto;flex:none;overflow:visible}
+.ll-contorno{fill:none;stroke:var(--verm2);stroke-width:16;stroke-linejoin:miter;stroke-dasharray:2600;stroke-dashoffset:2600;animation:ll-traco 7s var(--ease) infinite}
+.ll-miolo{fill:#fff;opacity:0;animation:ll-acende 7s ease infinite}
+@keyframes ll-traco{0%{stroke-dashoffset:2600;opacity:1}30%{stroke-dashoffset:0;opacity:1}46%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ll-acende{0%,24%{opacity:0}38%,86%{opacity:1}100%{opacity:0}}
+.rod-contato{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.zap{display:inline-flex;align-items:center;gap:7px;background:#1b1b1f;border:1px solid var(--linha2);border-radius:999px;padding:6px 12px;font-size:12.5px}
+footer.rod a.zap{font-weight:600;color:#fff}
+.zap svg{width:15px;height:15px;color:#25D366;flex:none}
+.ico-link{display:inline-flex;align-items:center;gap:6px}
+.ico-link svg{width:14px;height:14px;color:var(--suave);flex:none}
+.end-curto{display:none}
+.rod-base{display:flex;justify-content:space-between;align-items:baseline;gap:6px 20px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid #202025;font-size:11.5px;color:var(--suave)}
+footer.rod .rod-base a{font-weight:600;color:#fff}
+footer .legal{margin:8px 0 0;font-size:10.5px;color:var(--fraco);line-height:1.55}
+@media(max-width:720px){footer.rod{padding:18px 0 calc(14px + env(safe-area-inset-bottom));text-align:center}
+.rod-topo{flex-direction:column;gap:12px}.rod-marca{text-align:left}
+.rod-contato{justify-content:center;gap:8px}
+.ico-link{width:34px;height:34px;justify-content:center;border:1px solid var(--linha2);border-radius:50%;background:#1b1b1f}
+.ico-link svg{width:16px;height:16px;color:#e9e9ec}
+.ico-link .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.zap{padding:7px 13px}
+.end-longo{display:none}.end-curto{display:inline}
+.rod-base{flex-direction:column;align-items:center;gap:3px;margin-top:12px;padding-top:10px;font-size:11px}
+footer .legal{font-size:9.5px;line-height:1.5;margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.ll-contorno{animation:none!important;opacity:0}.ll-miolo{animation:none!important;opacity:1}}
+@media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto}.relogio{max-width:280px;margin:10px auto 70px}.equipe-grid{grid-template-columns:minmax(0,1fr)}.equipe-grid aside{order:-1}.regimes{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:minmax(0,1fr)}.cam{grid-template-columns:minmax(0,1fr)}.premissas{grid-template-columns:repeat(2,minmax(0,1fr))}.relatorio{grid-template-columns:minmax(0,1fr)}.doc{display:none}#apresentacao .palco{grid-template-columns:minmax(0,1fr)}.cartaz{max-width:300px}}
 @media(max-width:600px){.grid2,.semanas,.premissas{grid-template-columns:minmax(0,1fr)}.receita{grid-template-columns:minmax(0,1fr)}.progresso .rot span:not(.at){display:none}.marca b{font-size:13px}.marca small{display:none}.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-height:150px;padding:14px 12px}.card .ico{width:44px;height:44px}.card b{font-size:14.5px}.linha{grid-template-columns:30px 70px minmax(0,1fr) 44px}.linha .ordem{grid-row:1/3;min-height:100px}.linha .c-cargo{grid-column:2/-1}.linhas-cab{display:none}.linhas-cab+.linhas{margin-top:14px}.cct dl{grid-template-columns:minmax(0,1fr)}.ap-qr{flex-direction:column;align-items:flex-start}.btn{width:100%}.acoes .btn.sec{width:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{body{background:#fff;color:#000}.fundo,header.topo,#intro{display:none}}
@@ -505,29 +532,28 @@ footer .legal{grid-column:1/-1;border-top:1px solid #222227;padding-top:16px;fon
 
 <footer class="rod">
   <div class="wrap">
-    <div>
-      <img src="assets/monograma-branco.png" alt="" width="42" height="34">
-      <div style="margin-top:10px;font-weight:600;letter-spacing:.06em;color:#fff">LAÉCIO AGUIAR</div>
-      <div style="font-size:10.5px;letter-spacing:.32em;color:var(--suave)">ADVOGADOS ASSOCIADOS</div>
-      <div style="margin-top:12px">Dr. Francisco Laécio de Aguiar Filho · OAB/CE 23.633<br>Gabriel Arcanjo · OAB/CE 51.341</div>
+    <div class="rod-topo">
+      <div class="rod-marca">
+        <svg class="logo-loop" viewBox="-14 -14 556 461" aria-hidden="true"><path class="ll-contorno" d="M175,0 L0,433 L392,433 L330,259 L257,259 L327,52 L481,433 L528,433 L360,0 Z M204,48 L281,48 L195,305 L297,305 L325,386 L69,386 Z"/><path class="ll-miolo" fill-rule="evenodd" d="M175,0 L0,433 L392,433 L330,259 L257,259 L327,52 L481,433 L528,433 L360,0 Z M204,48 L281,48 L195,305 L297,305 L325,386 L69,386 Z"/></svg>
+        <div><b>LAÉCIO AGUIAR</b><small>ADVOGADOS ASSOCIADOS</small><span class="oab">Dr. Laécio Aguiar · OAB/CE 23.633</span></div>
+      </div>
+      <nav class="rod-contato" aria-label="Contato">
+        <a class="zap" href="https://wa.me/558585013161" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>+55 85 8501-3161</a>
+        <a class="ico-link" href="mailto:juridico.aguiar@gmail.com" aria-label="E-mail: juridico.aguiar@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span class="txt">juridico.aguiar@gmail.com</span></a>
+        <a class="ico-link" href="https://www.instagram.com/laecioaguiaradvassociados/" target="_blank" rel="noopener" aria-label="Instagram @laecioaguiaradvassociados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M15.6 8.6v4.6a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/></svg><span class="txt">@laecioaguiaradvassociados</span></a>
+      </nav>
     </div>
-    <div>
-      <div style="color:var(--suave);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600">Contato</div>
-      <a class="zap" href="https://wa.me/558585013161" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>+55 85 8501-3161</a>
-      <div style="margin-top:10px">juridico.aguiar@gmail.com<br>@laecioaguiaradvassociados</div>
+    <div class="rod-base">
+      <span class="end-longo">La Office Corporation · Av. Dom José, 2059 – Térreo · Centro, Sobral – CE · CEP 62.010-295</span><span class="end-curto">La Office · Av. Dom José, 2059 · Centro · Sobral-CE</span>
+      <a href="#apresentacao" id="linkAp">Modo apresentação (evento)</a>
     </div>
-    <div>
-      <div style="color:var(--suave);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600">Endereço</div>
-      <div style="margin-top:8px">La Office Corporation · Av. Dom José, 2059 – Térreo · Centro, Sobral – CE · CEP 62.010-295</div>
-      <div style="margin-top:12px"><a href="#apresentacao" id="linkAp">Modo apresentação (evento)</a></div>
-    </div>
-    <p class="legal">Simulação de caráter informativo, baseada na Emenda Constitucional nº 141/2026, no Decreto nº 13.173/2026 e na Portaria MTE nº 2.041/2026, conferidos em 02/12/2026. Não substitui a análise do caso concreto, da convenção coletiva aplicável e dos documentos da empresa. Salários de referência: salário mínimo (Decreto nº 12.797/2025) e médias do Ceará (Novo CAGED, via Portal Salário, 05/11/2026). Dados tratados conforme a LGPD; o cálculo é feito no seu navegador.</p>
+    <p class="legal">Simulação informativa com base na EC nº 141/2026, no Decreto nº 13.173/2026 e na Portaria MTE nº 2.041/2026 (conferidos em 02/12/2026); não substitui a análise do caso concreto nem da convenção coletiva aplicável. Salários de referência: salário mínimo (Decreto nº 12.797/2025) e médias do Ceará (Novo CAGED, 05/11/2026). O cálculo é feito no seu navegador, conforme a LGPD.</p>
   </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="dados.js?v=v2b"></script>
 <script src="motor.js?v=v2b"></script>
-<script src="app.js?v=v2c"></script>
+<script src="app.js?v=v2d"></script>
 </body>
 </html>
