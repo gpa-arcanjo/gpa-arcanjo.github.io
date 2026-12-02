@@ -192,7 +192,7 @@ input[type=range]:focus{box-shadow:none}
 .pessoas-txt{font-size:14px;color:#d4d4d8;margin-top:8px}
 .pessoas-txt b{color:#fff;font-size:18px}
 /* equipe */
-.equipe-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.equipe-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
 .sug{display:grid;gap:8px;margin-top:14px}
 .sug button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;background:var(--p2);border:1px solid var(--linha);border-radius:14px;padding:10px 14px;color:#fff;text-align:left;cursor:pointer;font:500 15px Montserrat,sans-serif;transition:all .2s var(--ease);opacity:0;animation:card .5s var(--ease) forwards}
 .sug button:hover{border-color:var(--verm);transform:translateX(4px)}
@@ -200,11 +200,35 @@ input[type=range]:focus{box-shadow:none}
 .sug small{display:block;color:var(--suave);font-size:12px}
 .sug .v{font-weight:600;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .linhas{display:grid;gap:10px;margin-top:14px}
-.linha{display:grid;grid-template-columns:minmax(0,1fr) 92px 150px 44px;gap:10px;align-items:center;background:var(--p2);border:1px solid var(--linha);border-radius:14px;padding:10px;animation:card .45s var(--ease)}
+.linha{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) 72px 124px 42px;gap:10px;align-items:center;background:var(--p2);border:1px solid var(--linha);border-radius:14px;padding:10px 10px 10px 6px;transition:border-color .2s,box-shadow .2s,opacity .25s}
+.linha.nova{animation:card .45s var(--ease) backwards}
+.linhas-cab{display:grid;grid-template-columns:30px minmax(0,1fr) 72px 124px 42px;gap:10px;padding:0 10px 0 6px;margin-top:14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco);font-weight:700}
+.linhas-cab+.linhas{margin-top:8px}
+.ordem{display:grid;grid-template-rows:20px minmax(14px,1fr) 20px;justify-items:center;align-items:center;height:100%;min-height:58px;cursor:grab;touch-action:none;color:var(--fraco);border-radius:10px;transition:background .2s,color .2s}
+.ordem:hover{background:rgba(255,255,255,.05);color:#fff}
+.ordem button{width:28px;height:20px;display:grid;place-items:center;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:6px;padding:0}
+.ordem button svg{width:15px;height:15px}
+.ordem button:hover:not(:disabled){background:var(--verm);color:#fff}
+.ordem button:disabled{opacity:.18;cursor:default}
+.ordem .grip svg{width:9px;height:14px;display:block}
+.em-arraste{user-select:none;-webkit-user-select:none}
+.em-arraste .ordem{cursor:grabbing}
+.linha.arrastando{z-index:5;border-color:var(--verm);box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 3px rgba(206,28,36,.28);background:#1b1b1f;transition:border-color .2s,box-shadow .2s}
+.linha.arrastando .ordem{background:var(--verm);color:#fff}
+.linha.movida{animation:movida .9s var(--ease)}
+@keyframes movida{0%{box-shadow:0 0 0 3px rgba(206,28,36,.45);border-color:var(--verm)}100%{box-shadow:none;border-color:var(--linha)}}
+.linha.saindo{opacity:0;transform:translateX(30px) scale(.96);transition:all .26s var(--ease)}
+.c-cargo.livre{position:relative}
+.c-cargo.livre input{padding-right:46px;border-style:dashed;border-color:var(--verm)}
+.c-cargo.livre .volta{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--suave);cursor:pointer;display:grid;place-items:center}
+.c-cargo.livre .volta:hover{background:var(--linha);color:#fff}
+.c-cargo.livre .volta svg{width:18px;height:18px}
+.add-linha{display:flex;gap:8px;flex-wrap:wrap}
+.dica-ordem{display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:8px}.dica-ordem svg{width:8px;height:13px;flex:none}
 .linha.flash{animation:flash 1s var(--ease)}
 @keyframes flash{0%{border-color:var(--verm);box-shadow:0 0 0 4px rgba(206,28,36,.25)}100%{border-color:var(--linha);box-shadow:none}}
 .linha input,.linha select{min-height:46px;font-size:15px;padding:8px 12px}.linha select{padding-right:36px}
-.rm{width:44px;height:44px;border-radius:12px;border:1px solid var(--linha2);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.rm{width:42px;height:42px;border-radius:12px;border:1px solid var(--linha2);background:transparent;color:#fff;font-size:20px;cursor:pointer}
 .rm:hover{background:var(--verm);border-color:var(--verm)}
 .vazio{border:1px dashed var(--linha2);border-radius:14px;padding:24px;text-align:center;color:var(--suave)}
 .total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--linha);flex-wrap:wrap}
@@ -323,7 +347,7 @@ footer.rod a:hover{color:var(--verm2)}
 .zap svg{width:20px;height:20px;color:#25D366}
 footer .legal{grid-column:1/-1;border-top:1px solid #222227;padding-top:16px;font-size:12px;color:var(--fraco);line-height:1.6}
 @media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto}.relogio{max-width:280px;margin:10px auto 70px}.equipe-grid{grid-template-columns:minmax(0,1fr)}.equipe-grid aside{order:-1}.regimes{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:minmax(0,1fr)}.cam{grid-template-columns:minmax(0,1fr)}.premissas{grid-template-columns:repeat(2,minmax(0,1fr))}.relatorio{grid-template-columns:minmax(0,1fr)}.doc{display:none}#apresentacao .palco{grid-template-columns:minmax(0,1fr)}.cartaz{max-width:300px}footer.rod .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.grid2,.semanas,.premissas{grid-template-columns:minmax(0,1fr)}.receita{grid-template-columns:minmax(0,1fr)}.progresso .rot span:not(.at){display:none}.marca b{font-size:13px}.marca small{display:none}.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-height:150px;padding:14px 12px}.card .ico{width:44px;height:44px}.card b{font-size:14.5px}.linha{grid-template-columns:72px minmax(0,1fr) 44px}.linha .c-cargo{grid-column:1/-1}.cct dl{grid-template-columns:minmax(0,1fr)}.ap-qr{flex-direction:column;align-items:flex-start}.btn{width:100%}.acoes .btn.sec{width:auto}}
+@media(max-width:600px){.grid2,.semanas,.premissas{grid-template-columns:minmax(0,1fr)}.receita{grid-template-columns:minmax(0,1fr)}.progresso .rot span:not(.at){display:none}.marca b{font-size:13px}.marca small{display:none}.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-height:150px;padding:14px 12px}.card .ico{width:44px;height:44px}.card b{font-size:14.5px}.linha{grid-template-columns:30px 70px minmax(0,1fr) 44px}.linha .ordem{grid-row:1/3;min-height:100px}.linha .c-cargo{grid-column:2/-1}.linhas-cab{display:none}.linhas-cab+.linhas{margin-top:14px}.cct dl{grid-template-columns:minmax(0,1fr)}.ap-qr{flex-direction:column;align-items:flex-start}.btn{width:100%}.acoes .btn.sec{width:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{body{background:#fff;color:#000}.fundo,header.topo,#intro{display:none}}
 </style>
@@ -434,8 +458,10 @@ footer .legal{grid-column:1/-1;border-top:1px solid #222227;padding-top:16px;fon
     <div class="equipe-grid" style="margin-top:22px">
       <div class="cartao">
         <h3>Equipe atual</h3>
+        <div class="linhas-cab" id="cabLinhas"><span></span><span>Cargo</span><span>Pessoas</span><span>Salário (R$)</span><span></span></div>
         <div class="linhas" id="linhas"></div>
-        <button class="mini" type="button" id="addLinha">+ Adicionar cargo</button>
+        <div class="add-linha"><button class="mini" type="button" id="addLinha">+ Adicionar cargo</button><button class="mini" type="button" id="addLivre">✎ Escrever cargo próprio</button></div>
+        <p class="ajuda dica-ordem" id="dicaOrdem"><svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="7.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13.5" r="1.5"/><circle cx="7.5" cy="13.5" r="1.5"/></svg> Arraste pela alça ou use as setas para mudar a ordem. É a ordem das tabelas do relatório.</p>
         <div id="avisoCct"></div>
         <div class="total"><span class="ajuda" id="totalTxt"></span><strong id="totalCusto">R$ 0</strong></div>
         <p class="erro" id="e4"></p>
@@ -502,6 +528,6 @@ footer .legal{grid-column:1/-1;border-top:1px solid #222227;padding-top:16px;fon
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="dados.js?v=v2b"></script>
 <script src="motor.js?v=v2b"></script>
-<script src="app.js?v=v2b"></script>
+<script src="app.js?v=v2c"></script>
 </body>
 </html>

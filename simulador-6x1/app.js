@@ -129,8 +129,10 @@
     if (n === 4) {
       const ok = est.grupos.some(g => g.qtd > 0 && g.salario > 0);
       const baixo = est.grupos.find(g => g.qtd > 0 && g.salario > 0 && g.salario < SM);
-      $('#e4').textContent = !ok ? 'Adicione pelo menos um cargo com pessoas e salário.' : baixo ? `O salário de "${baixo.nome}" está abaixo do mínimo (R$ 1.621,00).` : '';
-      return ok;
+      const semNome = est.grupos.find(g => g.livre && g.qtd > 0 && !g.nomeLivre.trim());
+      $('#e4').textContent = !ok ? 'Adicione pelo menos um cargo com pessoas e salário.' : semNome ? 'Escreva o nome do cargo que você incluiu (ou escolha um da lista).' : baixo ? `O salário de "${baixo.nome}" está abaixo do mínimo (R$ 1.621,00).` : '';
+      if (semNome) document.querySelector(`#linhas [data-id="${semNome.id}"] input[data-c="nome"]`)?.focus();
+      return ok && !semNome;
     }
     return true;
   }
@@ -233,16 +235,37 @@
   }
 
   // ===== Passo 4: equipe =====
-  function cargosDoSetor() {
-    const s = SETORES.find(x => x.id === est.setorId);
-    const ids = new Set(['gerente', 'subgerente', ...(s ? Object.keys(s.part) : []), ...(s?.farmaceutico ? ['farmaceutico'] : []), ...(s?.frentista ? ['frentista', 'operador_caixa'] : [])]);
-    return [...ids, ...Object.keys(CARGOS).filter(k => !ids.has(k))];
+  const LIVRE = 'livre';
+  const ordenaPart = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const cargosBase = s => [...ordenaPart(s?.part), ...(s?.farmaceutico ? ['farmaceutico'] : []), ...(s?.frentista ? ['frentista'] : [])];
+  // Só os cargos ligados à categoria e ao tipo de negócio escolhidos
+  function cargosRelacionados() {
+    const setor = SETORES.find(x => x.id === est.setorId);
+    const cat = catDoSetor(est.setorId) || CATEGORIAS.find(c => c.id === est.categoria);
+    const doSetor = [...new Set(cargosBase(setor))];
+    const gestao = ['gerente', 'subgerente'];
+    const vistos = new Set([...doSetor, ...gestao]), daCategoria = [];
+    (cat?.setores || []).filter(id => id !== est.setorId).forEach(id => cargosBase(SETORES.find(x => x.id === id)).forEach(k => { if (!vistos.has(k)) { vistos.add(k); daCategoria.push(k); } }));
+    return { setor, cat, doSetor, gestao, daCategoria };
+  }
+  function opcoesCargo(sel) {
+    const { setor, cat, doSetor, gestao, daCategoria } = cargosRelacionados();
+    const o = k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(CARGOS[k].nome)}</option>`;
+    const lista = new Set([...doSetor, ...gestao, ...daCategoria]);
+    let h = sel && CARGOS[sel] && !lista.has(sel) ? `<optgroup label="Escolhido antes">${o(sel)}</optgroup>` : '';
+    h += `<optgroup label="${esc(setor?.nome || 'Seu negócio')}">${doSetor.map(o).join('')}</optgroup>`;
+    h += `<optgroup label="Gestão">${gestao.map(o).join('')}</optgroup>`;
+    if (daCategoria.length) h += `<optgroup label="Outros cargos · ${esc(cat.nome)}">${daCategoria.map(o).join('')}</optgroup>`;
+    return h + `<option value="${LIVRE}">✎ Escrever outro cargo…</option>`;
   }
   function addGrupo(cargoId, qtd, salario, flash = true) {
-    const ex = est.grupos.find(g => g.cargoId === cargoId && Math.abs(g.salario - salario) < 0.01);
-    if (ex) { ex.qtd += qtd; ex.flash = flash; return; }
+    if (cargoId !== LIVRE) {
+      const ex = est.grupos.find(g => g.cargoId === cargoId && Math.abs(g.salario - salario) < 0.01);
+      if (ex) { ex.qtd += qtd; ex.flash = flash; return ex; }
+    }
     const s = SETORES.find(x => x.id === est.setorId);
-    est.grupos.push({ id: novoId(), cargoId, nome: CARGOS[cargoId]?.nome || 'Outro cargo', qtd, salario, escala: s?.regime === '5x2' ? '5x2_44' : '6x1_44', dias: 6, horasDia: 7.33, gestao: false, flash });
+    const g = { id: novoId(), cargoId, nome: cargoId === LIVRE ? 'Outro cargo' : (CARGOS[cargoId]?.nome || 'Outro cargo'), nomeLivre: '', livre: cargoId === LIVRE, qtd, salario, escala: s?.regime === '5x2' ? '5x2_44' : '6x1_44', dias: 6, horasDia: 7.33, gestao: false, flash, nova: true };
+    est.grupos.push(g); return g;
   }
   function entrada() {
     const ccts = M.cctsPara(est.municipio, est.setorId).filter(c => !c.vencida);
@@ -257,18 +280,31 @@
     $('#sug').innerHTML = q.linhas.map((l, i) => `<button type="button" data-sug="${i}" style="animation-delay:${i * 0.06}s"><span class="q">+${l.qtd}</span><span>${esc(l.nome)}<small>${esc(l.ref)}</small></span><span class="v">${brl(l.salario, 2)}</span></button>`).join('');
     $$('#sug [data-sug]').forEach(b => b.onclick = () => { const l = q.linhas[Number(b.dataset.sug)]; addGrupo(l.cargoId, l.qtd, l.salario); renderLinhas(); });
     $('#aplicarTudo').onclick = () => { est.grupos = []; q.linhas.forEach(l => addGrupo(l.cargoId, l.qtd, l.salario)); renderLinhas(); };
-    if (!est.grupos.length) { q.linhas.forEach(l => addGrupo(l.cargoId, l.qtd, l.salario, false)); }
+    if (!est.grupos.length) q.linhas.forEach(l => addGrupo(l.cargoId, l.qtd, l.salario, false));
+    est.grupos.forEach(g => g.nova = true);
     renderLinhas();
   }
-  function renderLinhas() {
-    const box = $('#linhas');
-    const opts = sel => cargosDoSetor().map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(CARGOS[k].nome)}</option>`).join('');
-    box.innerHTML = est.grupos.length ? est.grupos.map(g => `<div class="linha ${g.flash ? 'flash' : ''}" data-id="${g.id}">
-        <select class="c-cargo" data-c="cargoId" aria-label="Cargo">${opts(g.cargoId)}</select>
+  const I_SOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+  const I_DESCE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const I_GRIP = '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="7.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13.5" r="1.5"/><circle cx="7.5" cy="13.5" r="1.5"/></svg>';
+  const I_LISTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>';
+  function linhaHtml(g, i, n) {
+    const cargo = g.livre
+      ? `<div class="c-cargo livre"><input data-c="nome" maxlength="60" placeholder="Escreva o cargo" aria-label="Nome do cargo" value="${esc(g.nomeLivre)}"><button type="button" class="volta" data-lista="${g.id}" title="Escolher da lista" aria-label="Escolher da lista">${I_LISTA}</button></div>`
+      : `<select class="c-cargo" data-c="cargoId" aria-label="Cargo">${opcoesCargo(g.cargoId)}</select>`;
+    return `<div class="linha${g.nova ? ' nova' : ''}${g.flash ? ' flash' : ''}" data-id="${g.id}" ${g.nova ? `style="animation-delay:${Math.min(i * 0.05, 0.4)}s"` : ''}>
+        <div class="ordem" title="Arraste para mudar a ordem"><button type="button" data-mv="-1" aria-label="Subir ${esc(g.nome)}" ${i === 0 ? 'disabled' : ''}>${I_SOBE}</button><span class="grip" aria-hidden="true">${I_GRIP}</span><button type="button" data-mv="1" aria-label="Descer ${esc(g.nome)}" ${i === n - 1 ? 'disabled' : ''}>${I_DESCE}</button></div>
+        ${cargo}
         <input data-c="qtd" inputmode="numeric" aria-label="Pessoas" value="${g.qtd}">
         <input data-c="salario" inputmode="decimal" aria-label="Salário" value="${fmt(g.salario)}">
-        <button class="rm" type="button" data-rm="${g.id}" aria-label="Remover">×</button></div>`).join('') : '<div class="vazio">Nenhum cargo ainda. Toque nas sugestões do seu setor.</div>';
-    est.grupos.forEach(g => g.flash = false);
+        <button class="rm" type="button" data-rm="${g.id}" aria-label="Remover">×</button></div>`;
+  }
+  function renderLinhas(foco) {
+    const box = $('#linhas'), n = est.grupos.length;
+    box.innerHTML = n ? est.grupos.map((g, i) => linhaHtml(g, i, n)).join('') : '<div class="vazio">Nenhum cargo ainda. Toque nas sugestões do seu setor.</div>';
+    $('#cabLinhas').hidden = !n; $('#dicaOrdem').hidden = n < 2;
+    est.grupos.forEach(g => { g.flash = false; g.nova = false; });
+    if (foco) box.querySelector(`[data-id="${foco}"] .c-cargo${est.grupos.find(g => g.id === foco)?.livre ? ' input' : ''}`)?.focus();
     renderAvisoCct(); atualizaTotal();
   }
   function atualizaTotal() {
@@ -284,18 +320,108 @@
     box.innerHTML = `<div class="aviso cct">A convenção <b>${esc(c.id)}</b> (${esc(c.titulo)}) fixa piso de <b>${brl(c.piso, 2)}</b> (${esc(c.pisoRotulo)}), acima do salário mínimo.<br><button type="button" class="mini" id="usarPiso">Usar o piso nas funções de base</button></div>`;
     $('#usarPiso').onclick = () => { est.grupos.forEach(g => { if (g.salario < c.piso) { g.salario = c.piso; g.flash = true; } }); renderLinhas(); };
   }
+  // reordenação: setas, teclado e arrastar (mouse e toque)
+  const topo = el => el.offsetTop;
+  function flip(els, mudar) {
+    const antes = new Map(els.map(el => [el, topo(el)]));
+    mudar();
+    if (reduz) return;
+    els.forEach(el => { const d = antes.get(el) - topo(el); if (d) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  }
+  function sincronizaOrdem() {
+    const box = $('#linhas'), rows = [...box.querySelectorAll('.linha')];
+    est.grupos = rows.map(r => est.grupos.find(g => g.id === r.dataset.id)).filter(Boolean);
+    rows.forEach((r, k) => { r.querySelector('[data-mv="-1"]').disabled = k === 0; r.querySelector('[data-mv="1"]').disabled = k === rows.length - 1; });
+  }
+  function marcaMovida(row) { row.classList.remove('movida'); void row.offsetWidth; row.classList.add('movida'); }
+  function moverLinha(id, dir) {
+    const box = $('#linhas'), rows = [...box.querySelectorAll('.linha')];
+    const i = rows.findIndex(r => r.dataset.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= rows.length) return;
+    flip(rows, () => { if (dir > 0) box.insertBefore(rows[j], rows[i]); else box.insertBefore(rows[i], rows[j]); });
+    sincronizaOrdem(); marcaMovida(rows[i]);
+    const b = rows[i].querySelector(`[data-mv="${dir}"]`); (b.disabled ? rows[i].querySelector(`[data-mv="${-dir}"]`) : b).focus();
+  }
+  function initArraste(box) {
+    let d = null, raf = 0;
+    const centro = el => topo(el) + el.offsetHeight / 2;
+    const reposiciona = () => {
+      d.dy = d.cy - d.y0;
+      const rows = [...box.querySelectorAll('.linha')], i = rows.indexOf(d.row);
+      const meio = topo(d.row) + d.dy + d.row.offsetHeight / 2, prox = rows[i + 1], ant = rows[i - 1];
+      const alvo = prox && meio > centro(prox) ? prox : ant && meio < centro(ant) ? ant : null;
+      if (alvo) {
+        const antes = topo(d.row);
+        flip([alvo], () => { if (alvo === prox) box.insertBefore(prox, d.row); else box.insertBefore(d.row, ant); });
+        try { d.h.setPointerCapture(d.id); } catch (_) { /* captura perdida */ }
+        d.y0 += topo(d.row) - antes; d.dy = d.cy - d.y0;
+      }
+      d.row.style.transform = `translateY(${d.dy}px) scale(1.02)`;
+    };
+    const rolar = () => {   // rolagem automática perto das bordas da tela
+      if (!d) return;
+      const borda = 80, v = d.cy < borda ? -(borda - d.cy) / 5 - 2 : d.cy > innerHeight - borda ? (d.cy - innerHeight + borda) / 5 + 2 : 0;
+      if (v) { const a = scrollY; scrollBy(0, v); const ds = scrollY - a; if (ds) { d.y0 -= ds; reposiciona(); } }
+      raf = requestAnimationFrame(rolar);
+    };
+    const mover = e => { if (!d || e.pointerId !== d.id) return; e.preventDefault(); d.cy = e.clientY; reposiciona(); };
+    const soltar = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const { row, dy, pos } = d; d = null; cancelAnimationFrame(raf);
+      removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+      row.style.transform = '';
+      if (!reduz && dy) row.animate([{ transform: `translateY(${dy}px) scale(1.02)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      row.classList.remove('arrastando'); box.classList.remove('em-arraste');
+      sincronizaOrdem();
+      if (est.grupos.findIndex(g => g.id === row.dataset.id) !== pos) marcaMovida(row);
+    };
+    box.addEventListener('pointerdown', e => {
+      const h = e.target.closest('.ordem');
+      if (d || !h || e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0) || est.grupos.length < 2) return;
+      e.preventDefault();
+      const row = h.closest('.linha');
+      try { h.setPointerCapture(e.pointerId); } catch (_) { /* sem captura */ }
+      d = { row, h, y0: e.clientY, cy: e.clientY, dy: 0, id: e.pointerId, pos: est.grupos.findIndex(g => g.id === row.dataset.id) };
+      row.classList.add('arrastando'); box.classList.add('em-arraste');
+      addEventListener('pointermove', mover, { passive: false }); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+      raf = requestAnimationFrame(rolar);
+    });
+  }
   function initPasso4() {
     const box = $('#linhas');
     box.addEventListener('change', e => {
       const l = e.target.closest('[data-id]'); if (!l) return;
       const g = est.grupos.find(x => x.id === l.dataset.id), c = e.target.dataset.c;
-      if (c === 'cargoId') { g.cargoId = e.target.value; g.nome = CARGOS[g.cargoId]?.nome || 'Outro cargo'; g.salario = CARGOS[g.cargoId]?.sal || SM; g.gestao = false; renderLinhas(); return; }
+      if (c === 'cargoId') {
+        if (e.target.value === LIVRE) { g.antes = g.cargoId; g.salAntes = g.salario; g.cargoId = LIVRE; g.livre = true; g.nome = g.nomeLivre || 'Outro cargo'; g.gestao = false; renderLinhas(g.id); return; }
+        g.cargoId = e.target.value; g.nome = CARGOS[g.cargoId]?.nome || 'Outro cargo'; g.salario = CARGOS[g.cargoId]?.sal || SM; g.gestao = false; g.flash = true; renderLinhas(); return;
+      }
       if (c === 'qtd') g.qtd = Math.round(num(e.target.value));
       if (c === 'salario') { g.salario = num(e.target.value); e.target.value = fmt(g.salario); }
+      if (c === 'nome') e.target.value = g.nomeLivre;
       atualizaTotal();
     });
-    box.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; est.grupos = est.grupos.filter(g => g.id !== b.dataset.rm); renderLinhas(); });
-    $('#addLinha').onclick = () => { addGrupo('aux_geral', 1, SM); renderLinhas(); };
+    box.addEventListener('input', e => {
+      if (e.target.dataset.c !== 'nome') return;
+      const g = est.grupos.find(x => x.id === e.target.closest('[data-id]').dataset.id);
+      g.nomeLivre = e.target.value.replace(/\s+/g, ' ').trimStart(); g.nome = g.nomeLivre.trim() || 'Outro cargo';
+    });
+    box.addEventListener('click', e => {
+      const rm = e.target.closest('[data-rm]');
+      if (rm) { const row = rm.closest('.linha'); const fim = () => { est.grupos = est.grupos.filter(g => g.id !== rm.dataset.rm); renderLinhas(); };
+        if (reduz) fim(); else { row.classList.add('saindo'); setTimeout(fim, 260); } return; }
+      const mv = e.target.closest('[data-mv]'); if (mv) { moverLinha(mv.closest('.linha').dataset.id, Number(mv.dataset.mv)); return; }
+      const li = e.target.closest('[data-lista]');
+      if (li) { const g = est.grupos.find(x => x.id === li.dataset.lista); const k = CARGOS[g.antes] ? g.antes : (cargosRelacionados().doSetor[0] || 'aux_geral');
+        Object.assign(g, { livre: false, cargoId: k, nome: CARGOS[k].nome, salario: g.antes === k && g.salAntes ? g.salAntes : CARGOS[k].sal, flash: true }); renderLinhas(g.id); }
+    });
+    initArraste(box);
+    $('#addLinha').onclick = () => {
+      const { doSetor } = cargosRelacionados(); const usados = new Set(est.grupos.map(g => g.cargoId));
+      const k = doSetor.find(c => !usados.has(c)) || doSetor[0] || 'aux_geral';
+      const g = addGrupo(k, 1, CARGOS[k].sal); renderLinhas(g.id);
+    };
+    $('#addLivre').onclick = () => { const g = addGrupo(LIVRE, 1, SM); renderLinhas(g.id); };
   }
 
   // ===== Passo 5: jornada =====
@@ -488,46 +614,60 @@
     const { r, f42, f40, k42, k40, ccts, alertas, leitura, emp } = ultimo;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, X = 16, LW = W - 2 * X; let y = 0;
-    const logo = await imgData('assets/monograma-branco.png');
-    const VERM = [206, 28, 36], PRETO = [10, 10, 10];
+    const logo = await imgData('assets/logo-classica.png');
+    // Identidade clássica do escritório: azul-marinho e bordô
+    const NAVY = [37, 42, 74], BORDO = [155, 81, 82], BORDO_CL = [201, 133, 134], PAPEL = [243, 239, 233], PAPEL2 = [249, 246, 242], CINZA = [112, 110, 120];
+    const hoje = new Date().toLocaleDateString('pt-BR');
     const cab = () => {
-      doc.setFillColor(...PRETO); doc.rect(0, 0, W, 30, 'F');
-      doc.setFillColor(...VERM); doc.rect(0, 30, W, 1.2, 'F');
-      doc.addImage(logo, 'PNG', X, 8, 15, 12.3);
-      doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('LAÉCIO AGUIAR', X + 20, 15);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setCharSpace(1.2); doc.text('ADVOGADOS ASSOCIADOS', X + 20, 20); doc.setCharSpace(0);
-      doc.setFontSize(8); doc.text('JORNADA 5X2 NA PRÁTICA · RELATÓRIO DE SIMULAÇÃO', W - X, 17, { align: 'right' });
-      y = 42;
+      doc.addImage(logo, 'PNG', X, 7, 37, 18);
+      doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); { const tt = 'JORNADA 5X2 NA PRÁTICA', cs = 0.6, lw = doc.getTextWidth(tt) + cs * (tt.length - 1); doc.setCharSpace(cs); doc.text(tt, W - X - lw, 14); doc.setCharSpace(0); }
+      doc.setTextColor(...BORDO); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(`Relatório de simulação · ${hoje}`, W - X, 19.5, { align: 'right' });
+      doc.setDrawColor(...BORDO); doc.setLineWidth(0.7); doc.line(X, 29, W - X, 29);
+      doc.setDrawColor(...NAVY); doc.setLineWidth(0.25); doc.line(X, 30.2, W - X, 30.2);
+      y = 40;
     };
     const rodape = () => {
       const n = doc.getNumberOfPages();
       for (let i = 1; i <= n; i++) {
-        doc.setPage(i); doc.setDrawColor(220); doc.line(X, 282, W - X, 282);
-        doc.setFontSize(7); doc.setTextColor(110); doc.setFont('helvetica', 'normal');
+        doc.setPage(i); doc.setDrawColor(...BORDO_CL); doc.setLineWidth(0.3); doc.line(X, 282, W - X, 282);
+        doc.setFontSize(7); doc.setTextColor(...CINZA); doc.setFont('helvetica', 'normal');
         doc.text(doc.splitTextToSize('Simulação informativa baseada na EC 141/2026, no Decreto 13.173/2026 e na Portaria MTE 2.041/2026 (conferidos em 02/12/2026). Não substitui a análise do caso concreto e da convenção coletiva aplicável.', LW - 20), X, 286);
-        doc.text('WhatsApp +55 85 8501-3161 · juridico.aguiar@gmail.com · Av. Dom José, 2059, Sobral-CE', X, 293);
-        doc.text(`${i}/${n}`, W - X, 293, { align: 'right' });
+        doc.setTextColor(...NAVY); doc.text('Laécio Aguiar Advogados Associados · WhatsApp +55 85 8501-3161 · juridico.aguiar@gmail.com · Av. Dom José, 2059, Sobral-CE', X, 293);
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(...BORDO); doc.text(`${i}/${n}`, W - X, 293, { align: 'right' });
       }
     };
     const garante = h => { if (y + h > 276) { doc.addPage(); cab(); } };
-    const titulo = t => { garante(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...VERM); doc.text(limpa(t).toUpperCase(), X, y); y += 7; doc.setTextColor(20); };
-    const par = (t, tam = 9.5, cor = 40) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); const l = doc.splitTextToSize(limpa(t), LW); garante(l.length * tam * 0.42 + 2); doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); doc.setTextColor(cor); doc.text(l, X, y); y += l.length * tam * 0.42 + 3; };
+    const titulo = t => { garante(14); doc.setFillColor(...BORDO); doc.rect(X, y - 3.6, 1.2, 4.6, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...NAVY); doc.text(limpa(t).toUpperCase(), X + 3.5, y); y += 7; };
+    const par = (t, tam = 9.5, cor = [55, 55, 66]) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); const l = doc.splitTextToSize(limpa(t), LW); garante(l.length * tam * 0.42 + 2); doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); doc.setTextColor(...[].concat(cor)); doc.text(l, X, y); y += l.length * tam * 0.42 + 3; };
     const tabela = (cols, linhas, larg) => {
-      const lh = 6.4; garante(lh * 2);
-      doc.setFillColor(...PRETO); doc.rect(X, y - 4.5, LW, lh, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
-      let cx = X; cols.forEach((c, i) => { doc.text(c, i ? cx + larg[i] - 2 : cx + 2, y, { align: i ? 'right' : 'left' }); cx += larg[i]; }); y += lh;
-      doc.setFont('helvetica', 'normal'); doc.setTextColor(30);
-      linhas.forEach((ln, k) => { garante(lh); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(30); if (k % 2) { doc.setFillColor(245); doc.rect(X, y - 4.5, LW, lh, 'F'); } let cx2 = X; ln.forEach((v, i) => { const t = limpa(v); doc.text(i ? t : doc.splitTextToSize(t, larg[i] - 3)[0], i ? cx2 + larg[i] - 2 : cx2 + 2, y, { align: i ? 'right' : 'left' }); cx2 += larg[i]; }); y += lh; });
+      const lh = 6.4;
+      const cabTab = () => { doc.setFillColor(...NAVY); doc.rect(X, y - 4.5, LW, lh, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); let cx = X; cols.forEach((c, i) => { doc.text(c, i ? cx + larg[i] - 2 : cx + 2, y, { align: i ? 'right' : 'left' }); cx += larg[i]; }); y += lh; };
+      garante(lh * 2); cabTab();
+      linhas.forEach((ln, k) => {
+        if (y + lh > 276) { doc.addPage(); cab(); cabTab(); }
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(40, 40, 52);
+        if (k % 2) { doc.setFillColor(...PAPEL2); doc.rect(X, y - 4.5, LW, lh, 'F'); }
+        let cx2 = X; ln.forEach((v, i) => { const t = limpa(v); doc.text(i ? t : doc.splitTextToSize(t, larg[i] - 3)[0], i ? cx2 + larg[i] - 2 : cx2 + 2, y, { align: i ? 'right' : 'left' }); cx2 += larg[i]; }); y += lh;
+      });
+      doc.setDrawColor(...BORDO_CL); doc.setLineWidth(0.3); doc.line(X, y - 4.5, X + LW, y - 4.5);
       y += 4;
     };
     cab();
-    doc.setTextColor(15); doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.text('O impacto da jornada 5x2 na sua empresa', X, y); y += 8;
-    par(`${emp}${est.cnpj ? ' · CNPJ ' + est.cnpj : ''} · ${est.municipio} · ${r.setor.nome} · ${REGIMES[r.regime].curto} · simulação de ${new Date().toLocaleDateString('pt-BR')}`, 9, 90);
+    doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.text('O impacto da jornada 5x2', X, y); y += 7.5;
+    doc.setTextColor(...BORDO); doc.text('na sua empresa', X, y); y += 7;
+    par(`${emp}${est.cnpj ? ' · CNPJ ' + est.cnpj : ''} · ${est.municipio} · ${r.setor.nome} · ${REGIMES[r.regime].curto} · simulação de ${hoje}`, 9, CINZA);
     // KPIs
     const kw = (LW - 8) / 3; const ks = [['Folha hoje', r.custoHoje, `${r.funcionarios} empregados · encargo ${pct(r.encargo.total)}`], ['Transição · 42h', f42.caminhos[k42].custo, f42.caminhos[k42].delta > 0 ? `+${brl(f42.caminhos[k42].delta)}/mês` : 'sem custo adicional'], ['Definitivo · 40h', f40.caminhos[k40].custo, f40.caminhos[k40].delta > 0 ? `+${brl(f40.caminhos[k40].delta)}/mês` : 'sem custo adicional']];
-    garante(28); ks.forEach(([t, v, s], i) => { const kx = X + i * (kw + 4); if (i === 2) doc.setFillColor(...VERM); else doc.setFillColor(242); doc.roundedRect(kx, y, kw, 24, 3, 3, 'F'); doc.setTextColor(i === 2 ? 255 : 90); doc.setFontSize(7.5); doc.setFont('helvetica', 'bold'); doc.text(t.toUpperCase(), kx + 4, y + 6); doc.setFontSize(15); doc.setTextColor(i === 2 ? 255 : 15); doc.text(brl(v), kx + 4, y + 14); doc.setFontSize(7.5); doc.setFont('helvetica', 'normal'); doc.text(limpa(s), kx + 4, y + 20); });
+    garante(28); ks.forEach(([t, v, sub], i) => {
+      const kx = X + i * (kw + 4), forte = i === 2;
+      doc.setFillColor(...(forte ? NAVY : PAPEL)); doc.roundedRect(kx, y, kw, 24, 2.5, 2.5, 'F');
+      doc.setFillColor(...BORDO); doc.rect(kx, y + 4, 1.1, 16, 'F');
+      doc.setTextColor(...(forte ? BORDO_CL : BORDO)); doc.setFontSize(7.5); doc.setFont('helvetica', 'bold'); doc.text(t.toUpperCase(), kx + 5, y + 7);
+      doc.setFontSize(15); doc.setTextColor(...(forte ? [255, 255, 255] : NAVY)); doc.text(brl(v), kx + 5, y + 15);
+      doc.setFontSize(7.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(...(forte ? [225, 222, 235] : CINZA)); doc.text(limpa(sub), kx + 5, y + 20.5);
+    });
     y += 32;
-    par(leitura, 10, 30);
+    par(leitura, 10, [40, 40, 52]);
     titulo('Caminhos e custo mensal da folha');
     tabela(['Caminho', 'Transição (42h)', 'Definitivo (40h)'], ['horaExtra', 'contratar', 'parcial', 'reorganizar'].map(k => [NOME_CAM[k] + (k === 'contratar' ? ` (${f40.caminhos.contratar.vagas})` : ''), `${brl(f42.caminhos[k].custo)} (+${brl(f42.caminhos[k].delta)})`, `${brl(f40.caminhos[k].custo)} (+${brl(f40.caminhos[k].delta)})`]), [LW - 104, 52, 52]);
     titulo('Equipe por grupo');
@@ -538,10 +678,13 @@
     titulo('Alertas jurídicos');
     alertas.forEach(a => par('- ' + a.t, 9));
     titulo('Premissas');
-    par(`Encargo total de ${pct(r.encargo.total, 2)} sobre o salário (férias + 1/3, 13º, FGTS, multa do FGTS provisionada e contribuições do regime: ${REGIMES[r.regime].nota}). Divisor do salário-hora: 220 hoje, 210 na transição e 200 no definitivo (Decreto 13.173/2026, art. 5º). Hora extra com adicional de ${pct(r.adicionalHE, 0)} e DSR de 1/6 (Portaria MTE 2.041/2026, art. 11, § 7º). ${r.compensacao42 ? 'Transição com 42h em 5 dias por acordo de compensação.' : 'Transição limitada a 5 dias de 8h.'} Salário mínimo de R$ 1.621,00 (Decreto 12.797/2025).`, 8.5, 70);
-    garante(30); y += 4;
-    doc.setFillColor(...PRETO); doc.roundedRect(X, y, LW, 22, 3, 3, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text('Laécio Aguiar Advogados Associados', X + 6, y + 8);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text('Dr. Francisco Laécio de Aguiar Filho · OAB/CE 23.633  |  Gabriel Arcanjo · OAB/CE 51.341', X + 6, y + 14); doc.text('WhatsApp +55 85 8501-3161 · juridico.aguiar@gmail.com · @laecioaguiaradvassociados', X + 6, y + 19);
+    par(`Encargo total de ${pct(r.encargo.total, 2)} sobre o salário (férias + 1/3, 13º, FGTS, multa do FGTS provisionada e contribuições do regime: ${REGIMES[r.regime].nota}). Divisor do salário-hora: 220 hoje, 210 na transição e 200 no definitivo (Decreto 13.173/2026, art. 5º). Hora extra com adicional de ${pct(r.adicionalHE, 0)} e DSR de 1/6 (Portaria MTE 2.041/2026, art. 11, § 7º). ${r.compensacao42 ? 'Transição com 42h em 5 dias por acordo de compensação.' : 'Transição limitada a 5 dias de 8h.'} Salário mínimo de R$ 1.621,00 (Decreto 12.797/2025).`, 8.5, CINZA);
+    garante(34); y += 4;
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(...BORDO_CL); doc.setLineWidth(0.35); doc.roundedRect(X, y, LW, 26, 2.5, 2.5, 'FD'); doc.setFillColor(...BORDO); doc.rect(X, y + 0.2, 1.4, 25.6, 'F');
+    doc.addImage(logo, 'PNG', W - X - 33, y + 4.5, 29, 14.1);
+    doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text('Laécio Aguiar Advogados Associados', X + 6, y + 8);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(55, 55, 66); doc.text('Dr. Francisco Laécio de Aguiar Filho · OAB/CE 23.633  |  Gabriel Arcanjo · OAB/CE 51.341', X + 6, y + 14);
+    doc.setTextColor(...BORDO); doc.text('WhatsApp +55 85 8501-3161 · juridico.aguiar@gmail.com · @laecioaguiaradvassociados', X + 6, y + 20);
     rodape();
     return doc;
   }
