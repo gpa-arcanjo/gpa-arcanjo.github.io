@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador do fim da escala 6x1 · Laécio Aguiar Advogados Associados</title>
+<meta name="description" content="Simule o custo da nova jornada da EC 141/2026 (42h em dezembro de 2026 e 40h em dezembro de 2027) na folha da sua empresa, com encargos pelo regime tributário, quadro sugerido e alerta de convenção coletiva.">
+<meta property="og:title" content="Simulador do fim da escala 6x1 · Laécio Aguiar Advogados Associados">
+<meta property="og:description" content="Quanto a nova jornada custa para a sua empresa: hora extra, contratação, reorganização e intermitente, com encargos pelo regime tributário.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, sóbrio, de escritório — papel timbrado que calcula.
+   IDEA: a folha de cálculo de um parecer trabalhista-tributário.
+   PICTURE: o resultado grande ao lado das entradas; linha do tempo da EC 141.
+   COLOUR/TYPE: marinho #252A4A e bordô #9B5152 sobre papel; Spectral nos títulos e números, Inter no texto.
+   LAYOUT: coluna de formulário + painel lateral fixo; resultado em largura total. */
+:root{--marinho:#252A4A;--bordo:#9B5152;--bordo2:#7e3f41;--fundo:#efebe5;--papel:#fffdfa;--papel2:#f8f5f1;--tinta:#201f2b;--suave:#5c5a66;--linha:#ddd6cc;--ambar:#B07A2E;--verde:#3E7A5E;--ok:#2E6DA4;--perigo:#A8453F;--r:10px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Spectral,Georgia,serif}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.06;margin:.2em 0 .35em;color:var(--marinho);font-weight:700;text-wrap:balance}
+h1 span{color:var(--bordo)}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 .4em;color:var(--marinho);font-weight:700;text-wrap:balance}
+h3{font-size:19px;margin:0 0 .3em;color:var(--marinho);font-weight:600}
+a{color:var(--bordo)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--papel);border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:10}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+header.top img{height:46px;width:auto;display:block}
+header.top .sel{font-size:13px;color:var(--suave);text-align:right;line-height:1.35}
+header.top .sel b{color:var(--marinho);font-weight:600}
+.hero{padding-top:clamp(24px,4vw,48px);padding-bottom:12px}
+.hero .lede{font-size:18px;max-width:70ch;color:#33313d;margin:0}
+.marcos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 4px}
+.marco{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);padding:12px 14px}
+.marco small{display:block;font-size:13px;color:var(--suave)}
+.marco strong{font-family:Spectral,serif;font-size:22px;color:var(--marinho);display:block;line-height:1.2}
+.marco.ativo{border-color:var(--bordo);box-shadow:inset 0 3px 0 var(--bordo)}
+.marco em{font-style:normal;font-size:13px;color:var(--bordo);font-weight:600}
+.passos{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px;padding:0;list-style:none}
+.passos li{flex:1 1 120px}
+.passos button{width:100%;min-height:44px;border:1px solid var(--linha);background:var(--papel);border-radius:999px;font:500 14px Inter,sans-serif;color:var(--suave);cursor:pointer;padding:6px 12px}
+.passos button[aria-current=step]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.passos button.feito{color:var(--marinho);border-color:#b9b2c9}
+.passos button:disabled{cursor:not-allowed;opacity:.6}
+.grade{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
+.card{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:clamp(18px,2.6vw,28px)}
+aside .card{position:sticky;top:92px}
+.etapa[hidden]{display:none}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px;color:#2b2937}
+.ajuda{font-size:13px;color:var(--suave);margin:4px 0 0}
+input,select{width:100%;min-height:44px;font:16px Inter,sans-serif;color:var(--tinta);background:#fff;border:1px solid #cfc7bb;border-radius:8px;padding:8px 12px}
+input:focus,select:focus,button:focus-visible{outline:3px solid rgba(155,81,82,.35);outline-offset:1px;border-color:var(--bordo)}
+.linha2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.linha3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cnpj-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--marinho);background:var(--marinho);color:#fff;font:600 15px Inter,sans-serif;padding:10px 18px;cursor:pointer}
+.btn:hover{background:#1a1e38}
+.btn.sec{background:#fff;color:var(--marinho)}
+.btn.sec:hover{background:var(--papel2)}
+.btn.bordo{background:var(--bordo);border-color:var(--bordo)}
+.btn.bordo:hover{background:var(--bordo2)}
+.btn.mini{min-height:36px;padding:6px 12px;font-size:14px}
+.acoes{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+.erro{color:var(--perigo);font-size:13px;margin:6px 0 0;min-height:1em}
+.empresa{margin-top:12px;background:var(--papel2);border:1px solid var(--linha);border-radius:8px;padding:12px 14px;font-size:14px}
+.empresa b{color:var(--marinho)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;border:1px solid #cfc7bb;border-radius:999px;padding:6px 12px;background:#fff;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.radios{display:grid;gap:8px;margin-top:4px}
+.radios label{display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:400;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;background:#fff;cursor:pointer}
+.radios input{width:18px;min-height:18px;margin-top:3px;accent-color:var(--bordo)}
+.radios small{display:block;color:var(--suave);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px Inter,sans-serif;color:var(--suave);text-align:left;padding:8px 6px;border-bottom:1px solid var(--linha)}
+td{padding:8px 6px;border-bottom:1px solid #ece6dc;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.equipe td input,.equipe td select{min-height:40px;padding:6px 8px;font-size:15px}
+.equipe .qtd{width:76px}
+.equipe .sal{width:128px}
+.rm{background:none;border:0;color:var(--perigo);font-size:20px;cursor:pointer;min-width:36px;min-height:36px}
+.sug{display:grid;gap:6px;margin:10px 0}
+.sug button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;min-height:44px;background:#fff;border:1px solid var(--linha);border-radius:8px;padding:8px 10px;cursor:pointer;font:15px Inter,sans-serif;color:var(--tinta)}
+.sug button:hover{border-color:var(--bordo)}
+.sug .q{font:700 18px Spectral,serif;color:var(--bordo);min-width:28px;text-align:center}
+.sug small{display:block;color:var(--suave);font-size:12px}
+.sug .v{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.painel-num{font:700 clamp(30px,4vw,40px)/1.05 Spectral,serif;color:var(--marinho);margin:4px 0}
+.painel-sub{font-size:13px;color:var(--suave)}
+.aviso{border:1px solid #e3cfa6;background:#fbf4e6;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+.aviso.cct{border-color:#d7b6b7;background:#f8eeee}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.tag.alerta{background:#f6e3e2;color:#86302b}.tag.ok{background:#e3efe8;color:#2c5c45}.tag.neutro{background:#ece9f3;color:#3b3560}
+.grupo-j{border:1px solid var(--linha);border-radius:10px;padding:12px 14px;margin-top:12px;background:#fff}
+.grupo-j header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;color:var(--marinho)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.chk input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--bordo)}
+/* Resultado */
+#resultado{padding-bottom:40px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.kpi{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:18px}
+.kpi small{color:var(--suave);font-size:13px;display:block}
+.kpi .num{font-size:clamp(28px,3.4vw,38px);font-weight:700;color:var(--marinho);line-height:1.1;display:block;margin:4px 0;white-space:nowrap}
+.kpi .d{font-size:14px;color:var(--bordo);font-weight:600}
+.kpi.dest{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.kpi.dest .num,.kpi.dest small{color:#fff}.kpi.dest .d{color:#f1c9c9}
+.leitura{font-size:17px;max-width:80ch;background:var(--papel);border-left:4px solid var(--bordo);padding:14px 18px;border-radius:0}
+.caminhos{display:grid;gap:10px;margin-top:10px}
+.cam{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
+.cam h4{margin:0;font:600 15px Inter,sans-serif;color:var(--marinho)}
+.cam p{margin:2px 0 0;font-size:13px;color:var(--suave)}
+.barra{position:relative;height:30px;background:var(--papel2);border-radius:6px;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;background:#c9cde3;border-radius:6px}
+.barra i.f40{background:var(--marinho)}.barra i.f42{background:#8b90b3}
+.barra span{position:relative;z-index:1;display:block;padding:5px 8px;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.barra i.f40+span{color:#fff}
+.cam .rot{font-size:12px;color:var(--suave);margin-bottom:3px}
+.menor{outline:2px solid var(--verde);outline-offset:-1px}
+.selo{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--verde);border-radius:999px;padding:2px 8px;margin-left:6px}
+.alertas{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.alertas li{background:#fff;border:1px solid var(--linha);border-left:4px solid var(--ambar);border-radius:0 8px 8px 0;padding:10px 14px;font-size:15px}
+.alertas li.alto{border-left-color:var(--perigo)}
+.alertas li b{color:var(--marinho)}
+.sec-res{margin-top:28px}
+details{background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:12px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--marinho);min-height:28px}
+.premissas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.scroll{overflow-x:auto}
+.cctcard{background:#fff;border:1px solid #d7b6b7;border-radius:12px;padding:16px 18px;margin-top:10px}
+.cctcard dl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:14px}
+.cctcard dt{color:var(--suave)}.cctcard dd{margin:0}
+footer.rod{background:var(--marinho);color:#e9e6f2;padding:36px 0 28px;font-size:14px}
+footer.rod .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+footer.rod b{color:#fff}footer.rod a{color:#f1c9c9}
+footer.rod .legal{grid-column:1/-1;border-top:1px solid #3d4270;padding-top:14px;font-size:12.5px;color:#c9c6d8}
+.so-print{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.grade{grid-template-columns:minmax(0,1fr)}.grade[data-passo="2"] aside{order:-1}aside .card{position:static}.kpis{grid-template-columns:minmax(0,1fr)}.premissas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.marcos{grid-template-columns:minmax(0,1fr);gap:6px}.marco{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;padding:8px 12px}.marco small{flex-basis:100%}.marco strong{font-size:18px}.hero .lede{font-size:16px}.passos{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.passos li{flex:0 0 auto;scroll-snap-align:start}.linha2,.linha3{grid-template-columns:minmax(0,1fr)}header.top .sel{display:none}.cam{grid-template-columns:minmax(0,1fr)}.cctcard dl{grid-template-columns:minmax(0,1fr)}.premissas{grid-template-columns:minmax(0,1fr)}footer.rod .wrap{grid-template-columns:minmax(0,1fr)}
+ .equipe thead{display:none}.equipe tr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--linha)}.equipe td{border:0;padding:0}.equipe td:first-child{grid-column:1/-1}.equipe .qtd,.equipe .sal{width:100%}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:11pt}
+ header.top{position:static;border:0}
+ .hero,.passos,.grade,.no-print,footer.rod .legal{display:none!important}
+ #resultado{display:block!important}
+ .so-print{display:block}
+ .card,.kpi,.cam,.cctcard,details,.alertas li{break-inside:avoid;box-shadow:none}
+ details{display:block}details>*{display:block}
+ .kpi.dest{background:#fff;color:var(--tinta);border:2px solid var(--marinho)}.kpi.dest .num,.kpi.dest small{color:var(--marinho)}.kpi.dest .d{color:var(--bordo)}
+ .barra i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ footer.rod{background:#fff;color:var(--tinta);border-top:2px solid var(--marinho)}footer.rod b{color:var(--marinho)}footer.rod a{color:var(--bordo)}
+}
+@media(prefers-reduced-motion:no-preference){.etapa:not([hidden]){animation:entra .25s ease-out}@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="assets/logo.png" alt="Laécio Aguiar Advogados Associados" width="200" height="97">
+    <div class="sel"><b>Simulador do fim da escala 6x1</b><br>EC 141/2026 · base normativa conferida em <span id="dataBase">02/12/2026</span></div>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap" id="topo">
+  <h1>Quanto a nova jornada <span>custa para a sua empresa</span></h1>
+  <p class="lede">A Emenda Constitucional 141/2026 reduz a jornada para 42 horas em dezembro de 2026 e para 40 horas em dezembro de 2027, com dois dias de repouso por semana e sem redução de salário. Informe o CNPJ, a equipe e a jornada atual: o simulador calcula os encargos pelo seu regime tributário, sugere o quadro típico do seu setor e aponta a convenção coletiva da sua região.</p>
+  <div class="marcos" id="marcos"></div>
+</section>
+
+<div class="wrap">
+  <ol class="passos" id="passos" aria-label="Etapas da simulação"></ol>
+</div>
+
+<div class="wrap grade" id="grade">
+  <section class="card" aria-live="polite">
+    <!-- 1 Empresa -->
+    <div class="etapa" data-etapa="1">
+      <h2>Sua empresa</h2>
+      <p class="ajuda">Com o CNPJ, buscamos na base pública da Receita o setor (CNAE), o município e a opção pelo Simples. Você confere e ajusta.</p>
+      <label for="cnpj">CNPJ</label>
+      <div class="cnpj-box"><input id="cnpj" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00" maxlength="18"><button class="btn sec" id="btnCnpj" type="button">Consultar</button></div>
+      <p class="erro" id="erroCnpj"></p>
+      <div id="empresaInfo"></div>
+      <div class="linha2">
+        <div><label for="setor">Setor</label><select id="setor"></select></div>
+        <div><label for="municipio">Município</label><input id="municipio" list="listaMun" placeholder="Ex.: Sobral" autocomplete="address-level2"><datalist id="listaMun"></datalist></div>
+      </div>
+      <label>Regime tributário</label>
+      <div class="radios" id="regimes"></div>
+      <label for="receita">Faturamento anual aproximado (R$)</label>
+      <input id="receita" inputmode="decimal" placeholder="Ex.: 1.200.000">
+      <div class="chips" id="chipsReceita"></div>
+      <p class="erro" id="erro1"></p>
+      <div class="acoes"><span></span><button class="btn" data-ir="2" type="button">Continuar para a equipe</button></div>
+    </div>
+
+    <!-- 2 Equipe -->
+    <div class="etapa" data-etapa="2" hidden>
+      <h2>Sua equipe</h2>
+      <p class="ajuda">Monte a equipe por cargo. No painel do quadro sugerido, montado pelo seu setor e faturamento, um clique adiciona a linha. Funções de base vêm com o salário mínimo (R$ 1.621,00); gerência e funções técnicas, com a média do Ceará. Tudo é editável.</p>
+      <div class="scroll"><table class="equipe" id="tabEquipe"><thead><tr><th>Cargo</th><th class="n">Pessoas</th><th class="n">Salário (R$)</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="chips"><button class="chip" type="button" id="addLinha">+ Adicionar cargo</button></div>
+      <div id="avisoCctEquipe"></div>
+      <p class="erro" id="erro2"></p>
+      <div class="acoes"><button class="btn sec" data-ir="1" type="button">Voltar</button><button class="btn" data-ir="3" type="button">Continuar para a jornada</button></div>
+    </div>
+
+    <!-- 3 Jornada -->
+    <div class="etapa" data-etapa="3" hidden>
+      <h2>Jornada de hoje</h2>
+      <p class="ajuda">Informe como cada grupo trabalha hoje, mesmo que passe do novo limite: é essa realidade que o simulador compara com a regra nova.</p>
+      <div class="chips"><span class="ajuda" style="align-self:center">Aplicar a todos:</span><span id="chipsEscala" class="chips" style="margin:0"></span></div>
+      <div id="listaJornada"></div>
+      <div class="acoes"><button class="btn sec" data-ir="2" type="button">Voltar</button><button class="btn" data-ir="4" type="button">Continuar</button></div>
+    </div>
+
+    <!-- 4 Contato -->
+    <div class="etapa" data-etapa="4" hidden>
+      <h2>Para onde enviamos o resultado</h2>
+      <p class="ajuda">O resultado aparece na tela logo após o envio e fica registrado no escritório.</p>
+      <div class="linha2">
+        <div><label for="cNome">Nome do contato</label><input id="cNome" autocomplete="name"></div>
+        <div><label for="cCargo">Função na empresa <span class="ajuda">(opcional)</span></label><input id="cCargo" placeholder="Ex.: sócio, gerente, contador"></div>
+      </div>
+      <div class="linha2">
+        <div><label for="cEmail">E-mail</label><input id="cEmail" type="email" autocomplete="email" inputmode="email"></div>
+        <div><label for="cTel">Telefone / WhatsApp</label><input id="cTel" autocomplete="tel" inputmode="tel" placeholder="(88) 9 0000-0000"></div>
+      </div>
+      <label for="cCnpj">CNPJ</label><input id="cCnpj" disabled>
+      <label class="chk" style="margin-top:16px"><input type="checkbox" id="cConsent"> <span>Autorizo o registro destes dados e do resultado pelo escritório Laécio Aguiar Advogados Associados, para envio da simulação e contato sobre o tema (LGPD, art. 7º, I). Posso pedir a exclusão a qualquer momento.</span></label>
+      <label class="chk"><input type="checkbox" id="cMkt"> <span>Quero receber conteúdos informativos do escritório sobre direito do trabalho e tributário.</span></label>
+      <p class="erro" id="erro4"></p>
+      <div class="acoes"><button class="btn sec" data-ir="3" type="button">Voltar</button><button class="btn bordo" id="btnEnviar" type="button">Ver o resultado</button></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card" id="painel"></div>
+  </aside>
+</div>
+
+<!-- 5 Resultado -->
+<section id="resultado" class="wrap" hidden>
+  <div class="so-print"><h1 style="font-size:24px">Simulação do fim da escala 6x1</h1></div>
+  <div id="res"></div>
+</section>
+</main>
+
+<footer class="rod">
+  <div class="wrap">
+    <div>
+      <img src="assets/monograma.png" alt="" width="44" height="44" style="filter:brightness(0) invert(1);opacity:.9;margin-bottom:8px">
+      <div><b>Laécio Aguiar Advogados Associados</b><br>Setor Empresarial · Sobral — Ceará</div>
+      <div style="margin-top:8px">Dr. Francisco Laécio de Aguiar Filho · OAB/CE 23.633<br>Gabriel Arcanjo · OAB/CE 51.341</div>
+    </div>
+    <div>
+      <div>(88) 9 8801-7145 · <a href="https://wa.me/5588988017145">WhatsApp</a></div>
+      <div>juridico.aguiar@gmail.com</div>
+      <div>@laecioaguiaradvassociados</div>
+      <div style="margin-top:8px">La Office Corporation · Av. Dom José, 2059 – Térreo · Centro, Sobral – CE · CEP 62.010-295</div>
+    </div>
+    <p class="legal">Simulação de caráter informativo, baseada na Emenda Constitucional nº 141/2026, no Decreto nº 13.173/2026 e na Portaria MTE nº 2.041/2026, conferidos em 02/12/2026. Não substitui a análise do caso concreto, da convenção coletiva aplicável e dos documentos da empresa. Salários de referência: salário mínimo (Decreto nº 12.797/2025) e médias do Ceará (Novo CAGED, via Portal Salário, 05/11/2026). Dados tratados conforme a LGPD; o cálculo é feito no seu navegador.</p>
+  </div>
+</footer>
+
+<script src="dados.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
