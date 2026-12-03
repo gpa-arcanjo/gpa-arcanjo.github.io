@@ -1,4 +1,4 @@
-/* Jornada 5x2 na prática — simulador do fim da escala 6x1 · Laécio Aguiar Advogados Associados */
+/* Simulador da Nova Jornada — fim da escala 6x1 · Laécio Aguiar Advogados Associados */
 {
   // ===== Configuração =====
   const CONFIG = {
@@ -647,7 +647,7 @@
     const hoje = new Date().toLocaleDateString('pt-BR');
     const cab = () => {
       doc.addImage(logo, 'PNG', X, 7, 37, 18);
-      doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); { const tt = 'JORNADA 5X2 NA PRÁTICA', cs = 0.6, lw = doc.getTextWidth(tt) + cs * (tt.length - 1); doc.setCharSpace(cs); doc.text(tt, W - X - lw, 14); doc.setCharSpace(0); }
+      doc.setTextColor(...NAVY); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); { const tt = 'SIMULADOR DA NOVA JORNADA', cs = 0.6, lw = doc.getTextWidth(tt) + cs * (tt.length - 1); doc.setCharSpace(cs); doc.text(tt, W - X - lw, 14); doc.setCharSpace(0); }
       doc.setTextColor(...BORDO); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(`Relatório de simulação · ${hoje}`, W - X, 19.5, { align: 'right' });
       doc.setDrawColor(...BORDO); doc.setLineWidth(0.7); doc.line(X, 29, W - X, 29);
       doc.setDrawColor(...NAVY); doc.setLineWidth(0.25); doc.line(X, 30.2, W - X, 30.2);
@@ -723,7 +723,7 @@
     try {
       if (!window.jspdf) await new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (window.jspdf) { clearInterval(t); res(); } if (++n > 50) { clearInterval(t); rej(new Error('jsPDF')); } }, 100); });
       const doc = await gerarPdf();
-      const nomeArq = 'Relatorio-Jornada-5x2-' + (ultimo.emp || 'empresa').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').slice(0, 40) + '.pdf';
+      const nomeArq = 'Relatorio-Nova-Jornada-' + (ultimo.emp || 'empresa').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').slice(0, 40) + '.pdf';
       doc.save(nomeArq);
       const { r, f42, f40, k42, k40, ccts } = ultimo;
       const enviado = await postar({
